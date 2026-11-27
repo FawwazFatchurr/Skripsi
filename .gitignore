@@ -32,6 +32,8 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+/.venv-yolo11/
+/.venv-tflite/
 
 # Symbolication related
 app.*.symbols

@@ -12,6 +12,11 @@ dependencies:
   google_fonts: ^6.2.1
   lucide_icons_flutter: ^3.0.0
   image_picker: ^1.1.2
+  camera: 0.11.0+2
+  tflite_flutter: 0.11.0
+  image: 4.3.0
+  path_provider: 2.1.4
+  shared_preferences: 2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -22,3 +27,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/ham10000_demo/
+    - assets/data/
+    - assets/models/

@@ -1,0 +1,102 @@
+[
+  {
+    "imageId": "ISIC_0031286",
+    "lesionId": "HAM_0000909",
+    "label": "akiec",
+    "labelName": "Actinic keratoses",
+    "age": "55.0",
+    "sex": "male",
+    "localization": "lower extremity",
+    "asset": "assets/images/ham10000_demo/ISIC_0031286.jpg"
+  },
+  {
+    "imageId": "ISIC_0031489",
+    "lesionId": "HAM_0003328",
+    "label": "bcc",
+    "labelName": "Basal cell carcinoma",
+    "age": "55.0",
+    "sex": "female",
+    "localization": "back",
+    "asset": "assets/images/ham10000_demo/ISIC_0031489.jpg"
+  },
+  {
+    "imageId": "ISIC_0029789",
+    "lesionId": "HAM_0001562",
+    "label": "bkl",
+    "labelName": "Benign keratosis-like lesions",
+    "age": "80.0",
+    "sex": "male",
+    "localization": "face",
+    "asset": "assets/images/ham10000_demo/ISIC_0029789.jpg"
+  },
+  {
+    "imageId": "ISIC_0030015",
+    "lesionId": "HAM_0006542",
+    "label": "df",
+    "labelName": "Dermatofibroma",
+    "age": "65.0",
+    "sex": "male",
+    "localization": "upper extremity",
+    "asset": "assets/images/ham10000_demo/ISIC_0030015.jpg"
+  },
+  {
+    "imageId": "ISIC_0034062",
+    "lesionId": "HAM_0004914",
+    "label": "mel",
+    "labelName": "Melanoma",
+    "age": "80.0",
+    "sex": "female",
+    "localization": "face",
+    "asset": "assets/images/ham10000_demo/ISIC_0034062.jpg"
+  },
+  {
+    "imageId": "ISIC_0033838",
+    "lesionId": "HAM_0005539",
+    "label": "nv",
+    "labelName": "Melanocytic nevi",
+    "age": "30.0",
+    "sex": "female",
+    "localization": "lower extremity",
+    "asset": "assets/images/ham10000_demo/ISIC_0033838.jpg"
+  },
+  {
+    "imageId": "ISIC_0031955",
+    "lesionId": "HAM_0001091",
+    "label": "vasc",
+    "labelName": "Vascular lesions",
+    "age": "30.0",
+    "sex": "female",
+    "localization": "lower extremity",
+    "asset": "assets/images/ham10000_demo/ISIC_0031955.jpg"
+  },
+  {
+    "imageId": "ISIC_0029414",
+    "lesionId": "HAM_0001422",
+    "label": "nv",
+    "labelName": "Melanocytic nevi",
+    "age": "45.0",
+    "sex": "male",
+    "localization": "back",
+    "asset": "assets/images/ham10000_demo/ISIC_0029414.jpg"
+  },
+  {
+    "imageId": "ISIC_0027230",
+    "lesionId": "HAM_0001687",
+    "label": "nv",
+    "labelName": "Melanocytic nevi",
+    "age": "50.0",
+    "sex": "male",
+    "localization": "back",
+    "asset": "assets/images/ham10000_demo/ISIC_0027230.jpg"
+  },
+  {
+    "imageId": "ISIC_0026099",
+    "lesionId": "HAM_0000634",
+    "label": "nv",
+    "labelName": "Melanocytic nevi",
+    "age": "65.0",
+    "sex": "female",
+    "localization": "back",
+    "asset": "assets/images/ham10000_demo/ISIC_0026099.jpg"
+  }
+]

@@ -1,67 +1,158 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 class AnalysisRecord {
   const AnalysisRecord({
     required this.date,
     required this.finding,
     required this.confidence,
-    required this.clarityDb,
-    required this.detailPct,
     required this.asset,
-    this.originalAsset,
-    this.saved = true,
+    this.datasetLabel,
+    this.imageId,
+    this.lesionId,
+    this.age,
+    this.sex,
+    this.localization,
   });
 
   final DateTime date;
   final String finding;
-  final int confidence;
-  final double clarityDb;
-  final int detailPct;
+  final double confidence;
   final String asset;
-  final String? originalAsset;
-  final bool saved;
+  final String? datasetLabel;
+  final String? imageId;
+  final String? lesionId;
+  final String? age;
+  final String? sex;
+  final String? localization;
+
+  bool get isDatasetSample => imageId != null;
+
+  Map<String, Object?> toJson() => {
+        'date': date.toIso8601String(),
+        'finding': finding,
+        'confidence': confidence,
+        'asset': asset,
+        'datasetLabel': datasetLabel,
+        'imageId': imageId,
+        'lesionId': lesionId,
+        'age': age,
+        'sex': sex,
+        'localization': localization,
+      };
+
+  factory AnalysisRecord.fromJson(Map<String, Object?> json) => AnalysisRecord(
+        date: DateTime.parse(json['date']! as String),
+        finding: json['finding']! as String,
+        confidence: (json['confidence']! as num).toDouble(),
+        asset: json['asset']! as String,
+        datasetLabel: json['datasetLabel'] as String?,
+        imageId: json['imageId'] as String?,
+        lesionId: json['lesionId'] as String?,
+        age: json['age'] as String?,
+        sex: json['sex'] as String?,
+        localization: json['localization'] as String?,
+      );
+
+  factory AnalysisRecord.fromJsonString(String value) =>
+      AnalysisRecord.fromJson(jsonDecode(value) as Map<String, Object?>);
+
+  AnalysisRecord withAsset(String path) => AnalysisRecord(
+        date: date,
+        finding: finding,
+        confidence: confidence,
+        asset: path,
+        datasetLabel: datasetLabel,
+        imageId: imageId,
+        lesionId: lesionId,
+        age: age,
+        sex: sex,
+        localization: localization,
+      );
 }
 
-const _enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const _idMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+class DatasetSample {
+  const DatasetSample({
+    required this.imageId,
+    required this.lesionId,
+    required this.label,
+    required this.labelName,
+    required this.asset,
+    this.age,
+    this.sex,
+    this.localization,
+  });
 
-String formatRecordDate(DateTime d, bool indonesian) {
-  String two(int v) => v.toString().padLeft(2, '0');
-  final m = (indonesian ? _idMonths : _enMonths)[d.month - 1];
-  return '${two(d.day)} $m ${d.year} · ${two(d.hour)}:${two(d.minute)}';
+  final String imageId;
+  final String lesionId;
+  final String label;
+  final String labelName;
+  final String asset;
+  final String? age;
+  final String? sex;
+  final String? localization;
+
+  factory DatasetSample.fromJson(Map<String, Object?> json) => DatasetSample(
+        imageId: json['imageId']! as String,
+        lesionId: json['lesionId']! as String,
+        label: json['label']! as String,
+        labelName: json['labelName']! as String,
+        asset: json['asset']! as String,
+        age: json['age'] as String?,
+        sex: json['sex'] as String?,
+        localization: json['localization'] as String?,
+      );
 }
 
-/// Demo records shown in the design (replace with your SQLite data).
-List<AnalysisRecord> demoRecords() => [
-      AnalysisRecord(
-        date: DateTime(2026, 10, 20, 9, 32),
-        finding: 'Melanoma',
-        confidence: 94,
-        clarityDb: 32.8,
-        detailPct: 94,
-        asset: 'assets/images/lesion_a.png',
-        originalAsset: 'assets/images/lesion_original.png',
-      ),
-      AnalysisRecord(
-        date: DateTime(2026, 10, 19, 16, 45),
-        finding: 'Nevus',
-        confidence: 98,
-        clarityDb: 34.2,
-        detailPct: 96,
-        asset: 'assets/images/lesion_b.png',
-      ),
-      AnalysisRecord(
-        date: DateTime(2026, 10, 18, 11, 8),
-        finding: 'Keratosis',
-        confidence: 91,
-        clarityDb: 31.6,
-        detailPct: 92,
-        asset: 'assets/images/lesion_c.png',
-      ),
-      AnalysisRecord(
-        date: DateTime(2026, 10, 16, 14, 20),
-        finding: 'Dermatofibroma',
-        confidence: 89,
-        clarityDb: 33.1,
-        detailPct: 95,
-        asset: 'assets/images/lesion_d.png',
-      ),
-    ];
+Future<List<DatasetSample>> loadDatasetSamples() async {
+  final encoded = await rootBundle.loadString('assets/data/ham10000_demo.json');
+  final values = jsonDecode(encoded) as List<Object?>;
+  return values
+      .map((value) => DatasetSample.fromJson(value! as Map<String, Object?>))
+      .toList(growable: false);
+}
+
+ImageProvider<Object> imageProviderFor(String path) {
+  if (path.startsWith('assets/')) {
+    return AssetImage(path);
+  }
+  return FileImage(File(path));
+}
+
+String formatRecordDate(DateTime date, bool indonesian) {
+  final months = indonesian
+      ? const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'Mei',
+          'Jun',
+          'Jul',
+          'Agu',
+          'Sep',
+          'Okt',
+          'Nov',
+          'Des'
+        ]
+      : const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec'
+        ];
+  String two(int value) => value.toString().padLeft(2, '0');
+  final month = months[date.month - 1];
+  return '${two(date.day)} $month ${date.year} · ${two(date.hour)}:${two(date.minute)}';
+}

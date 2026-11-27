@@ -15,6 +15,12 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final tr = context.tr;
+    final records = context.app.records;
+    final averageConfidence = records.isEmpty
+        ? null
+        : records.fold<double>(
+                0, (total, record) => total + record.confidence) /
+            records.length;
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
@@ -29,7 +35,8 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   Text(tr('Good morning, Fawwaz'), style: ts(13, c.muted)),
                   const SizedBox(height: 5),
-                  Text(tr('Skin analysis, made simple.'), style: ts(28, c.text, w: kMedium, h: 1.15)),
+                  Text(tr('Skin analysis, made simple.'),
+                      style: ts(28, c.text, w: kMedium, h: 1.15)),
                   const SizedBox(height: 18),
                   Container(
                     height: 38,
@@ -44,9 +51,14 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         Icon(AppIcons.cpu, size: 16, color: c.accent),
                         const SizedBox(width: 8),
-                        Text(tr('AI analysis ready (works offline)'), style: ts(12, c.accent, w: kMedium)),
+                        Text(tr('YOLO11 model configured for offline analysis'),
+                            style: ts(12, c.accent, w: kMedium)),
                         const SizedBox(width: 8),
-                        Container(width: 6, height: 6, decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle)),
+                        Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                                color: c.accent, shape: BoxShape.circle)),
                       ],
                     ),
                   ),
@@ -59,7 +71,8 @@ class DashboardScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Start an analysis'), style: ts(18, c.text, w: kMedium)),
+                  Text(tr('Start an analysis'),
+                      style: ts(18, c.text, w: kMedium)),
                   const SizedBox(height: 14),
                   SizedBox(
                     height: 148,
@@ -68,20 +81,27 @@ class DashboardScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(24),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CameraScreen())),
+                        onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const CameraScreen())),
                         child: Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     width: 40,
                                     height: 40,
-                                    decoration: BoxDecoration(color: c.onAccent, borderRadius: BorderRadius.circular(14)),
-                                    child: Icon(AppIcons.camera, size: 24, color: c.accent),
+                                    decoration: BoxDecoration(
+                                        color: c.onAccent,
+                                        borderRadius:
+                                            BorderRadius.circular(14)),
+                                    child: Icon(AppIcons.camera,
+                                        size: 24, color: c.accent),
                                   ),
                                   Container(
                                     width: 32,
@@ -90,7 +110,8 @@ class DashboardScreen extends StatelessWidget {
                                       shape: BoxShape.circle,
                                       border: Border.all(color: c.onAccent),
                                     ),
-                                    child: Icon(AppIcons.arrowUpRight, size: 18, color: c.onAccent),
+                                    child: Icon(AppIcons.arrowUpRight,
+                                        size: 18, color: c.onAccent),
                                   ),
                                 ],
                               ),
@@ -100,9 +121,12 @@ class DashboardScreen extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(tr('Scan with Camera'), style: ts(23, c.onAccent, w: kMedium)),
+                                    Text(tr('Scan with Camera'),
+                                        style: ts(23, c.onAccent, w: kMedium)),
                                     const SizedBox(height: 5),
-                                    Text(tr('Instant results, right on your device.'), style: ts(13, c.onAccent)),
+                                    Text(
+                                        tr('Instant results, right on your device.'),
+                                        style: ts(13, c.onAccent)),
                                   ],
                                 ),
                               ),
@@ -121,7 +145,8 @@ class DashboardScreen extends StatelessWidget {
                           title: tr('Choose from Gallery'),
                           subtitle: tr('Analyze a saved image'),
                           onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const GallerySelectScreen()),
+                            MaterialPageRoute(
+                                builder: (_) => const GallerySelectScreen()),
                           ),
                         ),
                       ),
@@ -153,8 +178,9 @@ class DashboardScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(tr('Recent activity'), style: ts(17, c.text, w: kMedium)),
-                            PillBadge(tr('DEMO DATA')),
+                            Text(tr('Recent activity'),
+                                style: ts(17, c.text, w: kMedium)),
+                            PillBadge(tr('ON-DEVICE DATA')),
                           ],
                         ),
                         const SizedBox(height: 18),
@@ -165,9 +191,12 @@ class DashboardScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(tr('Total scans'), style: ts(12, c.muted)),
+                                  Text(tr('Total scans'),
+                                      style: ts(12, c.muted)),
                                   const SizedBox(height: 7),
-                                  Text('128', style: ts(30, c.text, w: kMedium, h: 1.05)),
+                                  Text('${records.length}',
+                                      style:
+                                          ts(30, c.text, w: kMedium, h: 1.05)),
                                 ],
                               ),
                             ),
@@ -178,9 +207,15 @@ class DashboardScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(tr('Average image quality'), style: ts(12, c.muted)),
+                                  Text(tr('Average model confidence'),
+                                      style: ts(12, c.muted)),
                                   const SizedBox(height: 7),
-                                  Text('94%', style: ts(24, c.accent, w: kMedium, h: 1.3)),
+                                  Text(
+                                    averageConfidence == null
+                                        ? '—'
+                                        : '${averageConfidence.toStringAsFixed(1)}%',
+                                    style: ts(24, c.accent, w: kMedium, h: 1.3),
+                                  ),
                                 ],
                               ),
                             ),
@@ -190,40 +225,20 @@ class DashboardScreen extends StatelessWidget {
                         Container(height: 1, color: c.divider),
                         const SizedBox(height: 18),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                Icon(AppIcons.memoryStick, size: 15, color: c.muted),
-                                const SizedBox(width: 7),
-                                Text(tr('Device memory in use'), style: ts(12, c.muted)),
-                              ],
-                            ),
-                            Text.rich(TextSpan(children: [
-                              TextSpan(text: '284 MB ', style: ts(12, c.text, w: kMedium)),
-                              TextSpan(text: '/ 4 GB', style: ts(12, c.muted, w: kMedium)),
-                            ])),
+                            Icon(AppIcons.shieldCheck,
+                                size: 15, color: c.accent),
+                            const SizedBox(width: 7),
+                            Text(tr('History is stored on this device only.'),
+                                style: ts(12, c.muted)),
                           ],
-                        ),
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(100),
-                          child: Stack(
-                            children: [
-                              Container(height: 5, color: c.divider),
-                              FractionallySizedBox(
-                                widthFactor: 284 / 4096,
-                                child: Container(height: 5, decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(100))),
-                              ),
-                            ],
-                          ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    tr('Illustrative statistics · Not a medical diagnosis'),
+                    tr('Local analysis history · Not a medical diagnosis'),
                     textAlign: TextAlign.center,
                     style: ts(10, c.muted),
                   ),
@@ -238,7 +253,11 @@ class DashboardScreen extends StatelessWidget {
 }
 
 class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _FeatureCard(
+      {required this.icon,
+      required this.title,
+      required this.subtitle,
+      required this.onTap});
 
   final IconData icon;
   final String title, subtitle;

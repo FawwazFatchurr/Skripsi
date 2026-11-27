@@ -5,7 +5,7 @@ import '../app/colors.dart';
 import '../app/icons.dart';
 import 'common.dart';
 
-/// Bottom sheet: "Add as supplementary data" or "Delete data".
+/// Bottom sheet for local history storage and deletion.
 Future<void> showDataOptionsSheet(BuildContext context) {
   final c = context.c;
   return showModalBottomSheet<void>(
@@ -13,7 +13,7 @@ Future<void> showDataOptionsSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: c.scrim,
-    builder: (sheetContext) => _DataOptionsSheet(parentContext: context),
+    builder: (_) => _DataOptionsSheet(parentContext: context),
   );
 }
 
@@ -33,7 +33,8 @@ class _DataOptionsSheet extends StatelessWidget {
     final enabled = n > 0;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 28 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          20, 12, 20, 28 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -47,30 +48,27 @@ class _DataOptionsSheet extends StatelessWidget {
             child: Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(color: c.muted.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                  color: c.muted.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(2)),
             ),
           ),
           const SizedBox(height: 14),
-          Text(tr('Manage saved data'), style: ts(22, c.text, w: kMedium, h: 1.25)),
+          Text(tr('Manage saved data'),
+              style: ts(22, c.text, w: kMedium, h: 1.25)),
           const SizedBox(height: 4),
           Text(
-            _count(context, n, '{n} analyses are saved on this device only.', '{n} analisis tersimpan hanya di perangkat ini.'),
+            _count(context, n, '{n} analyses are saved on this device only.',
+                '{n} analisis tersimpan hanya di perangkat ini.'),
             style: ts(13, c.muted, h: 1.25),
           ),
           const SizedBox(height: 14),
-          Opacity(
-            opacity: enabled ? 1 : 0.4,
-            child: _OptionRow(
-              icon: AppIcons.cloudUpload,
-              title: tr('Add as supplementary data'),
-              description: tr('Convert records to anonymous metadata and upload them to the supplementary cloud.'),
-              onTap: enabled
-                  ? () {
-                      Navigator.of(context).pop();
-                      showUploadSuccessDialog(parentContext, n);
-                    }
-                  : null,
-            ),
+          _OptionRow(
+            icon: AppIcons.database,
+            title: tr('Local storage only'),
+            description: tr(
+                'Photos and analysis results stay on this device. No cloud upload is used.'),
+            onTap: null,
           ),
           const SizedBox(height: 14),
           Opacity(
@@ -78,7 +76,8 @@ class _DataOptionsSheet extends StatelessWidget {
             child: _OptionRow(
               icon: AppIcons.trash,
               title: tr('Delete data'),
-              description: tr('Permanently remove all saved analyses from this device.'),
+              description:
+                  tr('Permanently remove all saved analyses from this device.'),
               danger: true,
               onTap: enabled
                   ? () {
@@ -89,9 +88,12 @@ class _DataOptionsSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Center(child: Text(tr('Includes skin photos and analysis results.'), style: ts(12, c.muted, h: 1.25))),
+          Center(
+              child: Text(tr('Includes skin photos and analysis results.'),
+                  style: ts(12, c.muted, h: 1.25))),
           const SizedBox(height: 14),
-          _OutlinedButton(label: tr('Cancel'), onTap: () => Navigator.of(context).pop()),
+          _OutlinedButton(
+              label: tr('Cancel'), onTap: () => Navigator.of(context).pop()),
         ],
       ),
     );
@@ -99,7 +101,12 @@ class _DataOptionsSheet extends StatelessWidget {
 }
 
 class _OptionRow extends StatelessWidget {
-  const _OptionRow({required this.icon, required this.title, required this.description, required this.onTap, this.danger = false});
+  const _OptionRow(
+      {required this.icon,
+      required this.title,
+      required this.description,
+      required this.onTap,
+      this.danger = false});
 
   final IconData icon;
   final String title, description;
@@ -115,7 +122,8 @@ class _OptionRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: danger ? c.danger.withValues(alpha: 0.5) : c.sheetBorder),
+        side: BorderSide(
+            color: danger ? c.danger.withOpacity(0.5) : c.sheetBorder),
       ),
       child: InkWell(
         onTap: onTap,
@@ -127,7 +135,7 @@ class _OptionRow extends StatelessWidget {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: danger ? c.danger.withValues(alpha: 0.16) : c.container,
+                  color: danger ? c.danger.withOpacity(0.16) : c.container,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(icon, size: 22, color: col),
@@ -137,14 +145,18 @@ class _OptionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: ts(16, danger ? c.danger : c.text, w: kMedium, h: 1.25)),
+                    Text(title,
+                        style: ts(16, danger ? c.danger : c.text,
+                            w: kMedium, h: 1.25)),
                     const SizedBox(height: 3),
                     Text(description, style: ts(12, c.muted, h: 1.25)),
                   ],
                 ),
               ),
-              const SizedBox(width: 14),
-              Icon(AppIcons.chevronRight, size: 18, color: c.muted),
+              if (onTap != null) ...[
+                const SizedBox(width: 14),
+                Icon(AppIcons.chevronRight, size: 18, color: c.muted),
+              ],
             ],
           ),
         ),
@@ -165,7 +177,9 @@ class _OutlinedButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.sheetBorder)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: c.sheetBorder)),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
@@ -179,7 +193,11 @@ class _OutlinedButton extends StatelessWidget {
 }
 
 class _FilledButton extends StatelessWidget {
-  const _FilledButton({required this.label, required this.fill, required this.fg, required this.onTap});
+  const _FilledButton(
+      {required this.label,
+      required this.fill,
+      required this.fg,
+      required this.onTap});
 
   final String label;
   final Color fill, fg;
@@ -204,7 +222,12 @@ class _FilledButton extends StatelessWidget {
 }
 
 class _DialogShell extends StatelessWidget {
-  const _DialogShell({required this.icon, required this.iconColor, required this.title, required this.body, required this.actions});
+  const _DialogShell(
+      {required this.icon,
+      required this.iconColor,
+      required this.title,
+      required this.body,
+      required this.actions});
 
   final IconData icon;
   final Color iconColor;
@@ -231,13 +254,17 @@ class _DialogShell extends StatelessWidget {
               Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.16), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                    color: iconColor.withOpacity(0.16), shape: BoxShape.circle),
                 child: Icon(icon, size: 30, color: iconColor),
               ),
               const SizedBox(height: 12),
-              Text(title, textAlign: TextAlign.center, style: ts(20, c.text, w: kMedium, h: 1.25)),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: ts(20, c.text, w: kMedium, h: 1.25)),
               const SizedBox(height: 12),
-              Text(body, textAlign: TextAlign.center, style: ts(14, c.muted, h: 1.25)),
+              Text(body,
+                  textAlign: TextAlign.center, style: ts(14, c.muted, h: 1.25)),
               const SizedBox(height: 16),
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(height: 12),
@@ -263,7 +290,9 @@ Future<void> showDeleteConfirmDialog(BuildContext context, int n) {
         icon: AppIcons.trash,
         iconColor: c.danger,
         title: tr('Delete all saved data?'),
-        body: _count(dialogContext, n,
+        body: _count(
+            dialogContext,
+            n,
             '{n} analyses will be permanently removed from this device. This cannot be undone.',
             '{n} analisis akan dihapus permanen dari perangkat ini. Tindakan ini tidak dapat dibatalkan.'),
         actions: [
@@ -271,42 +300,23 @@ Future<void> showDeleteConfirmDialog(BuildContext context, int n) {
             label: tr('Delete'),
             fill: AppColors.dangerFill,
             fg: Colors.white,
-            onTap: () {
-              app.clearRecords(); // TODO: also clear the SQLite database.
-              Navigator.of(dialogContext).pop();
+            onTap: () async {
+              try {
+                await app.clearRecords();
+                if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+              } catch (error) {
+                if (dialogContext.mounted) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    SnackBar(
+                        content: Text('Could not delete saved data: $error')),
+                  );
+                }
+              }
             },
           ),
-          _OutlinedButton(label: tr('Cancel'), onTap: () => Navigator.of(dialogContext).pop()),
-        ],
-      );
-    },
-  );
-}
-
-Future<void> showUploadSuccessDialog(BuildContext context, int n) async {
-  final app = context.app;
-  await app.uploadAsSupplementary();
-  if (!context.mounted) return;
-  return showDialog<void>(
-    context: context,
-    barrierColor: context.c.scrim,
-    builder: (dialogContext) {
-      final c = dialogContext.c;
-      final tr = dialogContext.tr;
-      return _DialogShell(
-        icon: AppIcons.check,
-        iconColor: c.accent,
-        title: tr('Metadata uploaded'),
-        body: _count(dialogContext, n,
-            '{n} records were added to the supplementary cloud as anonymous metadata.',
-            '{n} rekaman ditambahkan ke cloud data tambahan sebagai metadata anonim.'),
-        actions: [
-          _FilledButton(
-            label: tr('Done'),
-            fill: c.accent,
-            fg: c.onAccent,
-            onTap: () => Navigator.of(dialogContext).pop(),
-          ),
+          _OutlinedButton(
+              label: tr('Cancel'),
+              onTap: () => Navigator.of(dialogContext).pop()),
         ],
       );
     },

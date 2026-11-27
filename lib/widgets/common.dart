@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app/app_state.dart';
-import '../app/colors.dart';
 import '../app/icons.dart';
 
-TextStyle ts(double size, Color color, {FontWeight w = FontWeight.w400, double? h}) =>
+TextStyle ts(double size, Color color,
+        {FontWeight w = FontWeight.w400, double? h}) =>
     GoogleFonts.roboto(fontSize: size, fontWeight: w, color: color, height: h);
 
 const kMedium = FontWeight.w500;
@@ -42,7 +42,8 @@ class AppCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         side: BorderSide(color: c.cardBorder),
       ),
-      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+      child:
+          InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
     if (height != null) w = SizedBox(height: height, child: w);
     return w;
@@ -50,7 +51,13 @@ class AppCard extends StatelessWidget {
 }
 
 class PillBadge extends StatelessWidget {
-  const PillBadge(this.label, {super.key, this.bg, this.fg, this.size = 10, this.hPad = 8, this.weight = kMedium});
+  const PillBadge(this.label,
+      {super.key,
+      this.bg,
+      this.fg,
+      this.size = 10,
+      this.hPad = 8,
+      this.weight = kMedium});
 
   final String label;
   final Color? bg, fg;
@@ -62,7 +69,8 @@ class PillBadge extends StatelessWidget {
     final c = context.c;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 4),
-      decoration: BoxDecoration(color: bg ?? c.badge, borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(
+          color: bg ?? c.badge, borderRadius: BorderRadius.circular(6)),
       child: Text(label, style: ts(size, fg ?? c.muted, w: weight)),
     );
   }
@@ -82,7 +90,8 @@ class AppBackButton extends StatelessWidget {
       child: IconButton(
         padding: EdgeInsets.zero,
         onPressed: () => Navigator.of(context).maybePop(),
-        icon: Icon(AppIcons.arrowLeft, size: 24, color: color ?? context.c.text),
+        icon:
+            Icon(AppIcons.arrowLeft, size: 24, color: color ?? context.c.text),
       ),
     );
   }
@@ -124,15 +133,18 @@ class AppBottomNav extends StatelessWidget {
                           width: 64,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: i == index ? c.container : Colors.transparent,
+                            color:
+                                i == index ? c.container : Colors.transparent,
                             borderRadius: BorderRadius.circular(100),
                           ),
-                          child: Icon(items[i].$1, size: 21, color: i == index ? c.accent : c.muted),
+                          child: Icon(items[i].$1,
+                              size: 21, color: i == index ? c.accent : c.muted),
                         ),
                         const SizedBox(height: 5),
                         Text(
                           items[i].$2,
-                          style: ts(12, i == index ? c.accent : c.muted, w: i == index ? kSemi : FontWeight.w400),
+                          style: ts(12, i == index ? c.accent : c.muted,
+                              w: i == index ? kSemi : FontWeight.w400),
                         ),
                       ],
                     ),
@@ -183,8 +195,11 @@ class AppToggle extends StatelessWidget {
           child: Container(
             width: value ? thumb : thumb - 8,
             height: value ? thumb : thumb - 8,
-            decoration: BoxDecoration(color: value ? c.onAccent : c.muted, shape: BoxShape.circle),
-            child: showCheck && value ? Icon(AppIcons.check, size: 14, color: c.accent) : null,
+            decoration: BoxDecoration(
+                color: value ? c.onAccent : c.muted, shape: BoxShape.circle),
+            child: showCheck && value
+                ? Icon(AppIcons.check, size: 14, color: c.accent)
+                : null,
           ),
         ),
       ),
@@ -221,7 +236,12 @@ class AssetPhoto extends StatelessWidget {
 }
 
 class DashedRRectPainter extends CustomPainter {
-  DashedRRectPainter({required this.color, required this.radius, this.strokeWidth = 1.5, this.dash = 8, this.gap = 6});
+  DashedRRectPainter(
+      {required this.color,
+      required this.radius,
+      this.strokeWidth = 1.5,
+      this.dash = 8,
+      this.gap = 6});
 
   final Color color;
   final double radius, strokeWidth, dash, gap;
@@ -232,7 +252,9 @@ class DashedRRectPainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
-    final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(strokeWidth / 2);
+    final rrect =
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius))
+            .deflate(strokeWidth / 2);
     final path = Path()..addRRect(rrect);
     for (final m in path.computeMetrics()) {
       var d = 0.0;
@@ -283,7 +305,9 @@ class SettingSlider extends StatelessWidget {
                   constraints: const BoxConstraints(minWidth: 46),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.container, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(
+                      color: c.container,
+                      borderRadius: BorderRadius.circular(8)),
                   child: Text(valueText, style: ts(12, c.accent, w: kMedium)),
                 ),
               ],
@@ -298,10 +322,12 @@ class SettingSlider extends StatelessWidget {
                 inactiveTrackColor: c.divider,
                 thumbColor: c.accent,
                 overlayShape: SliderComponentShape.noOverlay,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10, elevation: 0, pressedElevation: 0),
+                thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 10, elevation: 0, pressedElevation: 0),
                 trackShape: const RoundedRectSliderTrackShape(),
               ),
-              child: Slider(value: value, min: min, max: max, onChanged: onChanged),
+              child: Slider(
+                  value: value, min: min, max: max, onChanged: onChanged),
             ),
           ),
           Row(

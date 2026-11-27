@@ -15,7 +15,7 @@ class AppTheme {
         surface: c.surface,
         primary: c.accent,
       ),
-      splashColor: c.accent.withValues(alpha: 0.08),
+      splashColor: c.accent.withOpacity(0.08),
       highlightColor: Colors.transparent,
       extensions: [c],
     );

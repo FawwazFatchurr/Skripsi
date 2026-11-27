@@ -5,36 +5,37 @@ import 'app/app_state.dart';
 import 'app/theme.dart';
 import 'screens/home_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(const SkripsyitApp());
+  final state = await AppState.create();
+  runApp(SkripsyitApp(state: state));
 }
 
 class SkripsyitApp extends StatefulWidget {
-  const SkripsyitApp({super.key});
+  const SkripsyitApp({super.key, required this.state});
+
+  final AppState state;
 
   @override
   State<SkripsyitApp> createState() => _SkripsyitAppState();
 }
 
 class _SkripsyitAppState extends State<SkripsyitApp> {
-  final AppState _state = AppState();
-
   @override
   void dispose() {
-    _state.dispose();
+    widget.state.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
-      state: _state,
+      state: widget.state,
       child: ListenableBuilder(
-        listenable: _state,
+        listenable: widget.state,
         builder: (context, _) {
-          final dark = _state.dark;
+          final dark = widget.state.dark;
           return MaterialApp(
             title: 'Skripsyit',
             debugShowCheckedModeBanner: false,
@@ -43,8 +44,10 @@ class _SkripsyitAppState extends State<SkripsyitApp> {
               value: SystemUiOverlayStyle(
                 statusBarColor: Colors.transparent,
                 systemNavigationBarColor: Colors.transparent,
-                statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-                systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+                statusBarIconBrightness:
+                    dark ? Brightness.light : Brightness.dark,
+                systemNavigationBarIconBrightness:
+                    dark ? Brightness.light : Brightness.dark,
               ),
               child: child!,
             ),
