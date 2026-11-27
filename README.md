@@ -1,28 +1,33 @@
 # Skripsyit
 
-Flutter Android research prototype for offline skin-lesion image classification.
-The app uses a locally trained YOLO11 classification model, ten HAM10000
-reference images, and on-device analysis history. It does not upload photos or
-results to a cloud service.
+Prototipe penelitian Flutter untuk Android yang mengklasifikasikan gambar lesi
+kulit secara luring. Aplikasi menggunakan model klasifikasi YOLO11 yang dilatih
+secara lokal, sepuluh gambar referensi HAM10000, dan riwayat analisis yang
+disimpan di perangkat. Foto maupun hasil analisis tidak diunggah ke layanan
+cloud.
 
-## Run the app
+## Menjalankan aplikasi
 
-Requires Flutter 3.24 or newer, Android SDK 35, and Android NDK 27.
+Persyaratan: Flutter 3.24 atau lebih baru, Android SDK 35, dan Android NDK 27.
 
 ```powershell
 flutter pub get
 flutter run
 ```
 
-Train/export the model before using the scan actions. Without the TFLite model,
-the app reports the model-loading error instead of showing a fabricated result.
+Latih dan ekspor model sebelum menggunakan fitur pemindaian. Jika model TFLite
+belum tersedia, aplikasi akan menampilkan kesalahan pemuatan model dan tidak
+membuat hasil prediksi palsu.
 
-## Prepare HAM10000
+## Menyiapkan HAM10000
 
-The dataset stays outside the Flutter project. The preparation script creates
-hard-linked train/validation/test folders and copies only ten resized demo
-images into app assets. Splits are grouped by `lesion_id` to keep images of the
-same lesion from leaking across splits.
+Dataset harus sudah diekstrak dan disimpan di luar proyek Flutter. Folder utama
+dataset perlu berisi `HAM10000_metadata.csv` serta folder
+`HAM10000_images_part_1` dan `HAM10000_images_part_2`. Skrip persiapan membuat
+folder train/validasi/test dengan tautan ke gambar, lalu menyalin sepuluh gambar
+contoh yang ukurannya sudah disesuaikan ke aset aplikasi. Pemisahan data
+dilakukan berdasarkan `lesion_id` agar gambar dari lesi yang sama tidak tersebar
+ke beberapa bagian dataset.
 
 ```powershell
 python -m venv .venv-yolo11
@@ -38,9 +43,10 @@ python -m venv .venv-yolo11
   --demo-count 10
 ```
 
-The CUDA wheel command targets the RTX 4050 in this development environment.
-On a CPU-only computer, omit it and pass `--device cpu` to the training script.
-On Windows, install a Python 3.11 conversion environment before training:
+Perintah pemasangan CUDA di atas ditujukan untuk komputer pengembangan yang
+menggunakan RTX 4050. Jika komputer hanya menggunakan CPU, lewati perintah
+tersebut dan gunakan `--device cpu` pada skrip pelatihan. Di Windows, siapkan
+lingkungan konversi Python 3.11 sebelum pelatihan:
 
 ```powershell
 python -m pip install uv
@@ -51,7 +57,7 @@ uv pip install --python .venv-tflite\Scripts\python.exe `
   onnx==1.17.0 onnxruntime sng4onnx onnx-graphsurgeon psutil
 ```
 
-## Train and export YOLO11-cls
+## Melatih dan mengekspor YOLO11-cls
 
 ```powershell
 .\.venv-yolo11\Scripts\python.exe tools\train_yolo11_cls.py `
@@ -63,37 +69,43 @@ flutter pub get
 flutter run
 ```
 
-On Windows, training exports ONNX and converts it to TFLite with the isolated
-`.venv-tflite` environment. To use a different converter environment, pass its
-Python executable with `--converter-python`.
+Di Windows, model diekspor ke ONNX lalu dikonversi ke TFLite menggunakan
+lingkungan `.venv-tflite` yang terpisah. Untuk menggunakan lingkungan konversi
+lain, berikan lokasi program Python-nya melalui `--converter-python`.
 
-The Android asset is `assets/models/ham10000_yolo11n_cls_float32.tflite`.
-The seven CSV labels are `akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, and `vasc`.
-The demo screen runs model inference and displays the CSV label separately as a
-reference; that label is not presented as the model's prediction.
+Aset Android yang digunakan adalah
+`assets/models/ham10000_yolo11n_cls_float32.tflite`. Tujuh label CSV adalah
+`akiec`, `bcc`, `bkl`, `df`, `mel`, `nv`, dan `vasc`. Layar contoh menjalankan
+prediksi model dan menampilkan label CSV secara terpisah sebagai referensi;
+label tersebut bukan hasil prediksi model.
 
-## Live camera and image enhancement
+## Kamera langsung dan peningkatan gambar
 
-The camera starts local classification automatically from its image stream; no
-capture is required to see an updated prediction. Use **View latest result** to
-open the current enhanced frame and optionally save it to local history. The
-gallery, dataset samples, and live camera share the same 224×224 preprocessing:
-a 3×3 median filter for noise reduction followed by CLAHE (contrast-limited
-adaptive histogram equalization). The Settings controls adjust CLAHE's clip
-limit and tile grid. Camera frames are analyzed at a limited rate to keep the
-preview responsive.
+Kamera menjalankan klasifikasi lokal secara otomatis dari aliran gambarnya,
+tanpa perlu mengambil foto untuk melihat prediksi yang diperbarui. Ketuk
+**Lihat hasil terbaru** untuk membuka bingkai yang sudah diproses dan, jika
+diinginkan, menyimpannya ke riwayat lokal. Galeri, sampel dataset, dan kamera
+menggunakan pemrosesan yang sama pada ukuran 224×224: filter median 3×3 untuk
+mengurangi noise, dilanjutkan dengan CLAHE (pemerataan histogram adaptif
+terbatas kontras). Pengaturan aplikasi mengubah batas kliping dan ukuran kisi
+CLAHE. Aliran kamera dianalisis secara berkala agar pratinjau tetap responsif.
 
-## Local data and limitations
+## Data lokal dan batasan
 
-- Saved history is stored with SharedPreferences; saved photos are copied to the
-  app's private documents directory. Deleting history removes both.
-- Camera streaming and gallery selection run inference locally on the device.
-- HAM10000 is an imbalanced research dataset. Dataset labels and model
-  confidence are not a clinical diagnosis or a measure of clinical accuracy.
-- The current model was trained without this inference-time enhancement
-  pipeline. Re-evaluate and, ideally, retrain using the same preprocessing
-  before reporting accuracy; existing raw-image test metrics do not validate
-  enhanced-input predictions. This prototype is not suitable for
-  medical decision-making.
-- `D:\Fwz\Kuliah\Smes 7\Data\prepare_and_upload.py` is an older cloud-upload
-  helper; it is not used by this app or by the local training scripts.
+- Riwayat disimpan menggunakan SharedPreferences. Foto hasil analisis disalin
+  ke folder dokumen privat aplikasi. Menghapus riwayat juga menghapus foto-foto
+  tersebut.
+- Aliran kamera dan pemilihan gambar dari galeri menjalankan inferensi secara
+  lokal di perangkat.
+- HAM10000 adalah dataset penelitian dengan distribusi kelas yang tidak
+  seimbang. Label dataset dan tingkat keyakinan model bukan diagnosis klinis
+  atau ukuran akurasi klinis.
+- Model saat ini dilatih tanpa pemrosesan peningkatan gambar yang diterapkan
+  saat inferensi. Evaluasi ulang dan, idealnya, latih ulang model dengan
+  pemrosesan yang sama sebelum melaporkan akurasi. Metrik pengujian gambar
+  mentah yang sudah ada belum membuktikan kinerja pada gambar yang telah
+  ditingkatkan. Prototipe ini tidak ditujukan untuk pengambilan keputusan
+  medis.
+- `D:\Fwz\Kuliah\Smes 7\Data\prepare_and_upload.py` adalah skrip lama untuk
+  mengunggah data ke cloud. Skrip tersebut tidak digunakan oleh aplikasi atau
+  skrip pelatihan lokal.
